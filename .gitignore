@@ -1,0 +1,40 @@
+# Python bytecode
+__pycache__/
+*.pyc
+*.pyo
+
+# Virtual environment and VS Code settings
+.venv/
+venv/
+.vscode/
+vscode/
+
+# Build artifacts
+*.egg-info/
+dist/
+build/
+
+# Test/lint caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+
+# Runtime files
+*.log
+.env
+.env.*
+
+# Local config overrides (user copies configs/default.yaml here)
+warden_config.yaml
+
+# Editor / tooling
+.idea/
+.claude/
+*.tsbuildinfo
+
+# OS cruft
+.DS_Store
+Thumbs.db

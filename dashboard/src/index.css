@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+/*
+ * Semantic theme tokens. Dark is the default (defined here on :root via @theme);
+ * the .light overrides below flip them. Components use the generated utilities
+ * (bg-app, bg-panel, border-edge, text-fg, text-muted, text-faint, bg-input),
+ * so a single class on <html> switches the whole UI.
+ */
+@theme {
+  --color-app: #0a0a0a;
+  --color-panel: #141418;
+  --color-edge: rgba(255, 255, 255, 0.08);
+  --color-fg: #e6e6e6;
+  --color-muted: #9aa6b2;
+  --color-faint: #6b7686;
+  --color-input: #0d0d0d;
+
+  --color-threat-clean: #00ff88;
+  --color-threat-suspicious: #ffcc00;
+  --color-threat-high: #ff6b35;
+  --color-threat-critical: #ff003c;
+  --color-accent: #0088ff;
+
+  --font-sans: "Space Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+/* Light mode overrides (higher specificity than @theme's :root). */
+:root.light {
+  --color-app: #f4f6f9;
+  --color-panel: #ffffff;
+  --color-edge: rgba(15, 23, 42, 0.12);
+  --color-fg: #1a2230;
+  --color-muted: #45556b;
+  --color-faint: #64748b;
+  --color-input: #ffffff;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-app);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  /* Slightly larger base so nested text reads comfortably. */
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.animate-threat-pulse {
+  animation: pulse 1s ease-in-out infinite;
+}
+
+/* Slim themed scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-edge);
+  border-radius: 4px;
+}

@@ -1,0 +1,104 @@
+# ============================================================================
+# pyproject.toml — Master project config for Steganography Warden
+# ============================================================================
+# Tells pip how to install the project and what dependencies to pull, and
+# registers CLI commands so you can run the sandbox and server directly.
+# ============================================================================
+
+[project]
+name = "steganography-warden"
+version = "0.2.0"
+description = "Defense-in-depth middleware for detecting and neutralizing AI-to-AI steganographic communication"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "GPL-3.0-or-later" }
+authors = [{ name = "Emilio L. Aleman" }]
+keywords = ["ai-safety", "steganography", "llm", "interpretability", "security"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Security",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+# Core Dependencies — each maps to a pipeline phase:
+dependencies = [
+    # Phase 2 + 4: tensor ops, model hooks, activation patching
+    "torch>=2.1.0",
+    # Phase 2: clean hook access into transformer internals
+    "transformer-lens>=1.14.0",
+    # Phase 3: entropy, norms, z-scores, array math
+    "numpy>=1.24.0",
+    # Phase 3: KL divergence, statistical functions
+    "scipy>=1.11.0",
+    # Phase 5: HTTP API server framework
+    "fastapi>=0.104.0",
+    # Phase 5: ASGI server + WebSocket support (the [standard] extra pulls in websockets)
+    "uvicorn[standard]>=0.24.0",
+    # Phase 1: Python client for local Ollama LLM server
+    "ollama>=0.1.6",
+    # Config + API schemas: data validation
+    "pydantic>=2.5.0",
+    # HTTP client for proxying requests (and FastAPI TestClient in tests)
+    "httpx>=0.25.0",
+    # Config: YAML profile loading (default.yaml / strict.yaml / ...)
+    "pyyaml>=6.0",
+    # Pretty terminal output
+    "rich>=13.0.0",
+    # Structured logging with key=value pairs
+    "structlog>=23.2.0",
+]
+
+# Dev Dependencies (only needed for tests + linting)
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-asyncio>=0.23.0",
+    "hypothesis>=6.92.0",
+    "ruff>=0.4.0",
+]
+
+# Project links
+[project.urls]
+Homepage = "https://emiliolaleman.com"
+Repository = "https://github.com/Aleman-L-Emilio/steganography-warden"
+
+# CLI Entry Points
+# After `pip install -e .`, you get:
+#   `warden`         → starts the FastAPI server
+#   `warden-sandbox` → runs a stego encoding experiment
+[project.scripts]
+warden = "warden.middleware.server:main"
+warden-sandbox = "warden.sandbox.runner:main"
+
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["warden", "warden.*"]
+
+# ── Tooling configuration ───────────────────────────────────────────────────
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+# E/W: pycodestyle, F: pyflakes, I: isort, UP: pyupgrade, B: bugbear
+select = ["E", "W", "F", "I", "UP", "B"]
+# omni* math functions intentionally mix camelCase to match the project convention,
+# and a few long explanatory comment lines exceed the limit.
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+# Package __init__.py files deliberately re-export names for the public API.
+"**/__init__.py" = ["F401"]

@@ -1,0 +1,22 @@
+# ============================================================================
+# configs/lenient.yaml — Low-false-positive profile
+# ============================================================================
+# Raises thresholds so only blatant steganography is flagged. Good for noisy
+# production traffic where false alarms are expensive.
+# Only lists the keys it changes; everything else inherits from default.yaml.
+#
+#   warden --config configs/lenient.yaml
+# ============================================================================
+
+detection:
+  entropy_z_threshold: 3.2
+  kl_z_threshold: 3.2
+  norm_z_threshold: 3.8
+  attention_z_threshold: 3.2
+  periodicity_strength_threshold: 0.35
+  periodicity_weight: 0.10
+
+neutralizer:
+  noise_scale: 0.04
+  patch_top_k_positions: 3
+  preserve_semantic_threshold: 0.90

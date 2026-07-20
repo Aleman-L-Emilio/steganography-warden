@@ -1,0 +1,25 @@
+# ============================================================================
+# configs/fast.yaml — Low-latency profile
+# ============================================================================
+# Optimizes for throughput: a smaller analysis model, fewer hooked layers,
+# attention/MLP capture off, and the full softmax matrix dropped (entropy is
+# still computed torch-side, so detection keeps working on the remaining
+# signals). Best for live demos and high request volume.
+# Only lists the keys it changes; everything else inherits from default.yaml.
+#
+#   warden --config configs/fast.yaml
+# ============================================================================
+
+interceptor:
+  analysis_model: "distilgpt2"         # ~2x smaller/faster than gpt2
+  hook_layers: [0, 3, 5]               # Fewer taps
+  capture_attention: false             # Skip Signal 4 to save time
+  capture_mlp: false
+  keep_full_probabilities: false       # Drop the big (seq, vocab) numpy copy
+  cache_size: 256                      # Larger cache for repeat traffic
+
+detection:
+  rolling_window: 24
+
+middleware:
+  max_concurrent_requests: 64

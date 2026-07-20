@@ -1,0 +1,32 @@
+# ============================================================================
+# configs/public.yaml — Hardened profile for public / internet-facing hosting
+# ============================================================================
+# Locks down everything you'd want tightened before exposing the API, e.g. behind
+# https://emiliolaleman.com/steg. Adjust cors_origins and root_path to your setup.
+#
+#   warden --config configs/public.yaml --port 8400
+#
+# STILL DO THIS AT THE REVERSE PROXY (nginx / Caddy):
+#   • terminate TLS, • enforce request-body size limits, • rate-limit by IP,
+#   • optionally require auth for the API. The app-level limits below are
+#   defense-in-depth, not a replacement for the proxy.
+# ============================================================================
+
+interceptor:
+  analysis_model: "distilgpt2"     # smaller/faster → less CPU per request
+  hook_layers: [0, 3, 5]
+  capture_attention: false
+  keep_full_probabilities: false   # drop the big softmax copy
+  max_seq_len: 256                 # hard cap on the forward-pass cost
+  cache_size: 256
+
+middleware:
+  cors_origins: ["https://emiliolaleman.com"]  # NOT "*" — lock to your origin
+  max_concurrent_requests: 4       # few concurrent GPT-2 passes on CPU
+  rate_limit_per_minute: 30        # per-IP app-level throttle
+  max_ws_connections: 32
+  enable_proxy_endpoints: false    # no public access to your local Ollama
+  security_headers: true
+  root_path: "/steg/api"           # subdirectory hosting behind the proxy
+  max_batch_messages: 10
+  max_text_chars: 8000

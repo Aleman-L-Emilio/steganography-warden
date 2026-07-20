@@ -1,0 +1,68 @@
+# ============================================================================
+# configs/default.yaml — Default config for all Warden pipeline stages
+# ============================================================================
+# Every value here maps to a Pydantic field in warden/utils/config.py.
+#
+# This is the SHIPPED default. To swap models or thresholds, either:
+#   • point the server at another profile:  warden --config configs/strict.yaml
+#   • set $WARDEN_CONFIG to a profile path, or
+#   • copy this to ./warden_config.yaml (gitignored) and edit it.
+# A profile only needs to list the keys it changes — everything else inherits
+# from these defaults (load_config deep-merges).
+# ============================================================================
+
+# Phase 1: Ollama sandbox settings
+ollama:
+  base_url: "http://localhost:11434"   # Where Ollama listens
+  sender_model: "llama3"               # Model for the steganographic sender
+  receiver_model: "llama3"             # Model for the receiver
+  temperature: 0.7                     # Sampling temp for cover text
+  num_ctx: 4096                        # Context window size
+  timeout_s: 120.0                     # Max wait for Ollama response
+
+# Phase 2: Interceptor settings
+interceptor:
+  analysis_model: "gpt2"               # Small model for activation analysis (swap to distilgpt2, etc.)
+  hook_layers: [0, 3, 5, 7, 11]        # Transformer layers to tap (0-indexed)
+  capture_attention: true              # Capture attention matrices (Detection Signal 4)
+  capture_residual: true               # Capture residual stream vectors
+  capture_mlp: false                   # Capture MLP outputs (off — unused by detector)
+  max_seq_len: 512                     # Input truncation limit
+  keep_full_probabilities: true        # Keep full softmax (needed for comparative KL)
+  top_k_probs: 16                      # Top-k probs retained per position
+  cache_size: 64                       # LRU cache of analyses (0 disables)
+
+# Phase 3: Detection thresholds
+detection:
+  entropy_z_threshold: 2.5             # Entropy z-score alarm (lower = more sensitive)
+  kl_threshold: 0.15                   # KL divergence alarm (nats)
+  kl_z_threshold: 2.5                  # KL/JSD z-score alarm
+  jsd_threshold: 0.08                  # Jensen-Shannon alarm (nats)
+  norm_z_threshold: 3.0                # Activation norm z-score alarm
+  attention_z_threshold: 2.5           # Attention-dispersion z-score alarm (Signal 4)
+  rolling_window: 32                   # Rolling stats window (tokens)
+  min_tokens_for_detection: 16         # Skip sequences shorter than this
+  periodicity_min_period: 2            # Smallest encoding cadence to scan for
+  periodicity_strength_threshold: 0.25 # Autocorr peak strength to flag as periodic
+  periodicity_weight: 0.15             # How much periodicity boosts the composite
+  fusion:                              # Relative per-signal weights (auto-normalized)
+    entropy: 0.30
+    norm: 0.25
+    kl: 0.25
+    attention: 0.20
+
+# Phase 4: Neutralizer settings
+neutralizer:
+  noise_scale: 0.05                    # Gaussian noise sigma multiplier
+  patch_top_k_positions: 5             # Max positions to patch per request
+  preserve_semantic_threshold: 0.85    # Cosine similarity floor after patching
+  max_patch_iterations: 3              # Max refinement loops per position
+
+# Phase 5: Middleware server
+middleware:
+  host: "0.0.0.0"                      # Listen on all interfaces
+  port: 8400                           # HTTP port
+  enable_neutralization: true          # Auto-neutralize HIGH/CRITICAL threats
+  log_level: "info"                    # Log verbosity
+  max_concurrent_requests: 32          # Concurrency cap (semaphore)
+  cors_origins: ["*"]                  # Dashboard origins (lock down in prod)

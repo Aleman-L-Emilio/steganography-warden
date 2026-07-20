@@ -1,0 +1,23 @@
+# ============================================================================
+# configs/strict.yaml — High-sensitivity profile
+# ============================================================================
+# Lowers every z-score threshold so subtle steganography is caught at the cost
+# of more false positives. Also patches more positions, more aggressively.
+# Only lists the keys it changes; everything else inherits from default.yaml.
+#
+#   warden --config configs/strict.yaml
+# ============================================================================
+
+detection:
+  entropy_z_threshold: 2.0
+  kl_z_threshold: 2.0
+  norm_z_threshold: 2.5
+  attention_z_threshold: 2.0
+  periodicity_strength_threshold: 0.18
+  periodicity_weight: 0.25
+
+neutralizer:
+  noise_scale: 0.08
+  patch_top_k_positions: 10
+  preserve_semantic_threshold: 0.80
+  max_patch_iterations: 5
